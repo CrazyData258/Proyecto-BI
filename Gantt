@@ -1,0 +1,560 @@
+import React, { useState } from 'react';
+import { Calendar, CheckCircle2, Circle, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react';
+
+const GanttProject = () => {
+  const [expandedPhases, setExpandedPhases] = useState({});
+  const [selectedDeliverable, setSelectedDeliverable] = useState(null);
+
+  const togglePhase = (phaseId) => {
+    setExpandedPhases(prev => ({
+      ...prev,
+      [phaseId]: !prev[phaseId]
+    }));
+  };
+
+  const project = {
+    startDate: "2025-10-20",
+    phases: [
+      {
+        id: "phase1",
+        name: "FASE 0: QUICK WINS",
+        duration: "2 semanas",
+        weeks: "S1-S2",
+        priority: "CRÍTICA",
+        objective: "Demostrar valor inmediato al director",
+        deliverables: [
+          {
+            id: "d1.1",
+            name: "Workspace Fabric Configurado",
+            week: "S1",
+            duration: "2 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear workspace 'TAIR_Production' en Fabric",
+              "Asignar capacidad F16 al workspace",
+              "Configurar roles: Admin (Daniel), Contributor (Practicante), Viewer (Gerentes)",
+              "Habilitar 'License mode' como Embedded",
+              "Documentar credenciales y permisos"
+            ],
+            acceptance: "Gerentes pueden acceder sin licencia Premium",
+            techDetails: {
+              tool: "Microsoft Fabric",
+              steps: "Portal Fabric > Workspaces > New > Settings > License mode: Embedded > Capacity: F16"
+            }
+          },
+          {
+            id: "d1.2",
+            name: "Migración de 3 Dashboards Críticos",
+            week: "S1-S2",
+            duration: "5 días",
+            owner: "Daniel + Practicante",
+            checklist: [
+              "Identificar top 3 dashboards: Operatividad, Costo/Km, Valorización",
+              "Crear Lakehouse 'LH_Operaciones' en Fabric",
+              "Migrar tablas fuente a Lakehouse (Delta format)",
+              "Recrear dashboards en workspace F16",
+              "Validar métricas con Subgerente de Operaciones",
+              "Publicar en Power BI App"
+            ],
+            acceptance: "Director ve dashboards en app móvil sin errores",
+            techDetails: {
+              tool: "Fabric Lakehouse + Power BI",
+              steps: "Fabric > Create Lakehouse > Load data > Tables > SQL endpoint > Power BI > Import model"
+            }
+          },
+          {
+            id: "d1.3",
+            name: "Power BI App Publicada",
+            week: "S2",
+            duration: "1 día",
+            owner: "Daniel",
+            checklist: [
+              "Crear App 'TAIR Operaciones' desde workspace",
+              "Incluir los 3 dashboards migrados",
+              "Configurar audiencia: Gerentes + Director",
+              "Personalizar navegación y tema corporativo",
+              "Enviar link de instalación"
+            ],
+            acceptance: "Director confirma acceso desde celular",
+            techDetails: {
+              tool: "Power BI Service",
+              steps: "Workspace > Create app > Add content > Navigation > Publish"
+            }
+          }
+        ]
+      },
+      {
+        id: "phase2",
+        name: "FASE 1: ARQUITECTURA DE DATOS",
+        duration: "4 semanas",
+        weeks: "S3-S6",
+        priority: "ALTA",
+        objective: "Estructura medallion escalable para IA",
+        deliverables: [
+          {
+            id: "d2.1",
+            name: "Data Model Design Document",
+            week: "S3",
+            duration: "3 días",
+            owner: "Daniel",
+            checklist: [
+              "Mapear entidades: Unidades, Contratos, Mantenimientos, Clientes, Repuestos",
+              "Definir relaciones (1:N, N:M)",
+              "Diseñar dimensiones y hechos (star schema)",
+              "Documentar reglas de negocio para KPIs",
+              "Validar con cada gerencia"
+            ],
+            acceptance: "Documento aprobado por Director",
+            techDetails: {
+              tool: "Lucidchart/Draw.io + Word",
+              output: "ERD + Diccionario de datos"
+            }
+          },
+          {
+            id: "d2.2",
+            name: "Bronze Layer - Raw Data Ingestion",
+            week: "S3-S4",
+            duration: "5 días",
+            owner: "Daniel + Practicante",
+            checklist: [
+              "Crear Lakehouse 'LH_Bronze'",
+              "Crear Data Pipelines para cada fuente:",
+              "  - Pipeline_SQL_GesOper (tablas operaciones)",
+              "  - Pipeline_SQL_GesMant (mantenimientos)",
+              "  - Pipeline_SharePoint_Contratos",
+              "  - Pipeline_OneDrive_Logistica",
+              "Configurar Schedule: Daily 1:00 AM",
+              "Implementar error logging en Notebook",
+              "Validar 100% de tablas cargadas"
+            ],
+            acceptance: "Data pipelines ejecutan sin errores 3 días consecutivos",
+            techDetails: {
+              tool: "Fabric Data Pipeline + Copy Activity",
+              format: "Delta Lake (partitioned by date)",
+              code: "Notebook para validación: df.count(), df.printSchema()"
+            }
+          },
+          {
+            id: "d2.3",
+            name: "Silver Layer - Data Transformation",
+            week: "S5",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear Lakehouse 'LH_Silver'",
+              "Crear Notebooks de limpieza:",
+              "  - NB_Clean_Operaciones.py",
+              "  - NB_Clean_Mantenimientos.py",
+              "  - NB_Clean_Contratos.py",
+              "Aplicar transformaciones: estandarizar nombres, eliminar duplicados, convertir tipos",
+              "Crear tablas relacionadas (joins)",
+              "Validar calidad de datos (nulls < 1%)",
+              "Orquestar con Pipeline"
+            ],
+            acceptance: "Zero duplicados, formatos estandarizados",
+            techDetails: {
+              tool: "Fabric Notebook (PySpark)",
+              ejemplo: "df.dropDuplicates(), df.withColumn('fecha', to_date(col('fecha')))"
+            }
+          },
+          {
+            id: "d2.4",
+            name: "Gold Layer - Business Logic",
+            week: "S6",
+            duration: "5 días",
+            owner: "Daniel + Practicante",
+            checklist: [
+              "Crear Lakehouse 'LH_Gold'",
+              "Crear vistas agregadas por KPI:",
+              "  - VW_CostoKilometro",
+              "  - VW_Operatividad",
+              "  - VW_Valorizacion",
+              "  - VW_RotacionPersonal",
+              "Implementar lógica de negocio compleja",
+              "Crear Semantic Model desde Gold",
+              "Publicar para Power BI"
+            ],
+            acceptance: "KPIs match con cálculos actuales (±2%)",
+            techDetails: {
+              tool: "Notebook + SQL Endpoint",
+              output: "Semantic Model con relaciones y medidas DAX"
+            }
+          }
+        ]
+      },
+      {
+        id: "phase3",
+        name: "FASE 2: DASHBOARDS AVANZADOS",
+        duration: "3 semanas",
+        weeks: "S7-S9",
+        priority: "ALTA",
+        objective: "Dashboards interactivos por gerencia",
+        deliverables: [
+          {
+            id: "d3.1",
+            name: "Dashboard Gerencia General",
+            week: "S7",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear reporte 'Executive Dashboard'",
+              "Implementar KPIs: Rentabilidad, Tarifa promedio, Ocupación, Downtime",
+              "Gráficos: Treemap (clientes), Line (tendencias), KPI cards",
+              "Filtros: Año, Mes, Cliente, Tipo de unidad",
+              "Drill-through a detalle de contratos",
+              "Validar con Director"
+            ],
+            acceptance: "Director aprueba diseño y datos",
+            techDetails: {
+              tool: "Power BI Desktop conectado a Semantic Model Gold"
+            }
+          },
+          {
+            id: "d3.2",
+            name: "Dashboard Operaciones",
+            week: "S7-S8",
+            duration: "5 días",
+            owner: "Practicante (supervisado)",
+            checklist: [
+              "Crear reporte 'Operaciones'",
+              "KPIs: Costo/Km, Operatividad, Valorización",
+              "Mapa de calor: Unidades por sucursal",
+              "Tabla detalle: Por unidad con alertas (>target)",
+              "Gráfico Gantt: Mantenimientos programados",
+              "Validar con Subgerente"
+            ],
+            acceptance: "Subgerente confirma precisión de datos",
+            techDetails: {
+              tool: "Power BI Desktop"
+            }
+          },
+          {
+            id: "d3.3",
+            name: "Dashboard Logística + Administración",
+            week: "S8-S9",
+            duration: "5 días cada uno",
+            owner: "Daniel + Practicante",
+            checklist: [
+              "Logística: Lead time, Rotación repuestos, Costo mantenimiento",
+              "Administración: Días cobranza, Facturación, Renovación contratos",
+              "Integrar ambos en Power BI App",
+              "Capacitación a gerentes (30 min c/u)",
+              "Documentar interpretación de KPIs"
+            ],
+            acceptance: "Gerentes usan dashboards sin asistencia",
+            techDetails: {
+              tool: "Power BI + Teams para capacitación"
+            }
+          }
+        ]
+      },
+      {
+        id: "phase4",
+        name: "FASE 3: INTELIGENCIA ARTIFICIAL",
+        duration: "4 semanas",
+        weeks: "S10-S13",
+        priority: "CRÍTICA",
+        objective: "Copilot empresarial con Azure OpenAI",
+        deliverables: [
+          {
+            id: "d4.1",
+            name: "Azure OpenAI + Azure AI Search Setup",
+            week: "S10",
+            duration: "3 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear Azure OpenAI Service (East US)",
+              "Deploy model: gpt-4o-mini (económico, rápido)",
+              "Crear Azure AI Search service",
+              "Configurar indexación desde Lakehouse Gold",
+              "Crear index con vectorización (embeddings)",
+              "Testear queries básicas"
+            ],
+            acceptance: "API responde a preguntas simples sobre datos",
+            techDetails: {
+              tool: "Azure Portal + Python SDK",
+              costo: "~$50-100/mes (gpt-4o-mini es barato)"
+            }
+          },
+          {
+            id: "d4.2",
+            name: "RAG Pipeline Development",
+            week: "S10-S11",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear Notebook 'NB_RAG_Pipeline'",
+              "Implementar: Query → Retrieve → Generate",
+              "Conectar AI Search como vector store",
+              "Optimizar prompts para contexto empresarial",
+              "Implementar memory (conversational)",
+              "Testing con 20 preguntas de negocio"
+            ],
+            acceptance: "Respuestas correctas en 18/20 casos (90%)",
+            techDetails: {
+              tool: "LangChain + Azure OpenAI",
+              ejemplo: "¿Cuál es el costo/km del cliente X en 2025?"
+            }
+          },
+          {
+            id: "d4.3",
+            name: "Copilot Studio Integration",
+            week: "S11-S12",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear bot en Copilot Studio",
+              "Conectar a Azure OpenAI endpoint",
+              "Diseñar conversación guiada (topics):",
+              "  - Consultas financieras",
+              "  - Análisis operativo",
+              "  - Generación de reportes",
+              "Implementar autenticación (Entra ID)",
+              "Deploy en Teams + Web"
+            ],
+            acceptance: "Director conversa con el bot desde Teams",
+            techDetails: {
+              tool: "Microsoft Copilot Studio",
+              auth: "Azure AD SSO"
+            }
+          },
+          {
+            id: "d4.4",
+            name: "Dashboard Auto-Generation",
+            week: "S12-S13",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Crear función: generate_dashboard(prompt)",
+              "Input: 'Gastos por tipo mantenimiento 2025'",
+              "Output: JSON con estructura de dashboard",
+              "Integrar con Power BI REST API",
+              "Crear dashboard programáticamente",
+              "Publicar en workspace",
+              "Demo con Director"
+            ],
+            acceptance: "IA genera dashboard funcional en <2 min",
+            techDetails: {
+              tool: "Azure OpenAI + Power BI Embedded API",
+              complejidad: "Alta - requiere parsing de NL a estructura"
+            }
+          }
+        ]
+      },
+      {
+        id: "phase5",
+        name: "FASE 4: CASOS DE USO PREDICTIVOS",
+        duration: "2 semanas",
+        weeks: "S13-S14",
+        priority: "MEDIA",
+        objective: "ML para predicción y optimización",
+        deliverables: [
+          {
+            id: "d5.1",
+            name: "Modelo: Predicción de Mantenimientos",
+            week: "S13",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Análisis exploratorio de datos históricos",
+              "Feature engineering: Km, edad, tipo terreno, historial",
+              "Entrenar modelo: Random Forest / XGBoost",
+              "Validar precisión (accuracy > 80%)",
+              "Deploy en Azure ML o Fabric ML",
+              "Integrar predicciones en dashboard"
+            ],
+            acceptance: "Modelo predice mantenimientos con 7 días anticipación",
+            techDetails: {
+              tool: "Fabric Notebook (Scikit-learn) o Azure ML",
+              features: "Km acumulados, días desde último mtto, tipo unidad"
+            }
+          },
+          {
+            id: "d5.2",
+            name: "Optimización de Rutas (Opcional)",
+            week: "S14",
+            duration: "5 días",
+            owner: "Daniel",
+            checklist: [
+              "Analizar patrones de uso por cliente",
+              "Identificar rutas con mayor costo/km",
+              "Sugerir optimizaciones (algoritmo heurístico)",
+              "Calcular ahorros potenciales",
+              "Presentar a Gerencia General"
+            ],
+            acceptance: "Reporte con 3-5 recomendaciones accionables",
+            techDetails: {
+              tool: "Python (NetworkX) o Azure Maps API",
+              output: "Dashboard con rutas sugeridas"
+            }
+          }
+        ]
+      }
+    ]
+  };
+
+  const priorityColors = {
+    "CRÍTICA": "bg-red-100 border-red-500 text-red-800",
+    "ALTA": "bg-orange-100 border-orange-500 text-orange-800",
+    "MEDIA": "bg-yellow-100 border-yellow-500 text-yellow-800"
+  };
+
+  return (
+    <div className="w-full max-w-7xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+      <div className="bg-white rounded-lg shadow-2xl p-6 mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">
+              Proyecto BI + IA - TAIR Renting
+            </h1>
+            <p className="text-gray-600">Inicio: 20 Oct 2025 | Duración: 14 semanas | Fin proyectado: 26 Ene 2026</p>
+          </div>
+          <div className="text-right">
+            <div className="text-sm text-gray-600">Capacidad</div>
+            <div className="text-2xl font-bold text-indigo-600">Fabric F16</div>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="bg-gradient-to-r from-green-400 to-green-500 rounded-lg p-4 text-white">
+            <div className="text-sm opacity-90">Quick Wins</div>
+            <div className="text-2xl font-bold">2 semanas</div>
+          </div>
+          <div className="bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg p-4 text-white">
+            <div className="text-sm opacity-90">Arquitectura + BI</div>
+            <div className="text-2xl font-bold">7 semanas</div>
+          </div>
+          <div className="bg-gradient-to-r from-purple-400 to-purple-500 rounded-lg p-4 text-white">
+            <div className="text-sm opacity-90">IA + ML</div>
+            <div className="text-2xl font-bold">6 semanas</div>
+          </div>
+        </div>
+      </div>
+
+      {project.phases.map((phase) => (
+        <div key={phase.id} className="bg-white rounded-lg shadow-lg mb-4 overflow-hidden">
+          <div 
+            className={`p-4 cursor-pointer border-l-4 ${priorityColors[phase.priority]} hover:bg-gray-50 transition-colors`}
+            onClick={() => togglePhase(phase.id)}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {expandedPhases[phase.id] ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+                <div>
+                  <h2 className="text-xl font-bold">{phase.name}</h2>
+                  <p className="text-sm text-gray-600">{phase.objective}</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-sm font-semibold text-gray-700">{phase.weeks}</div>
+                <div className="text-xs text-gray-500">{phase.duration}</div>
+              </div>
+            </div>
+          </div>
+
+          {expandedPhases[phase.id] && (
+            <div className="p-6 bg-gray-50">
+              {phase.deliverables.map((deliverable) => (
+                <div 
+                  key={deliverable.id}
+                  className="bg-white rounded-lg p-4 mb-4 border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+                  onClick={() => setSelectedDeliverable(
+                    selectedDeliverable?.id === deliverable.id ? null : deliverable
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex-1">
+                      <h3 className="font-bold text-gray-800 mb-1">{deliverable.name}</h3>
+                      <div className="flex gap-4 text-sm text-gray-600">
+                        <span>📅 {deliverable.week}</span>
+                        <span>⏱️ {deliverable.duration}</span>
+                        <span>👤 {deliverable.owner}</span>
+                      </div>
+                    </div>
+                    <Circle className="text-gray-400" size={20} />
+                  </div>
+
+                  {selectedDeliverable?.id === deliverable.id && (
+                    <div className="mt-4 space-y-4 border-t pt-4">
+                      <div>
+                        <h4 className="font-semibold text-gray-700 mb-2">✅ Checklist de Ejecución:</h4>
+                        <ul className="space-y-2">
+                          {deliverable.checklist.map((item, idx) => (
+                            <li key={idx} className="flex items-start gap-2 text-sm">
+                              <Circle size={16} className="text-blue-500 mt-0.5 flex-shrink-0" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="bg-green-50 border border-green-200 rounded p-3">
+                        <h4 className="font-semibold text-green-800 mb-1">✓ Criterio de Aceptación:</h4>
+                        <p className="text-sm text-green-700">{deliverable.acceptance}</p>
+                      </div>
+
+                      {deliverable.techDetails && (
+                        <div className="bg-blue-50 border border-blue-200 rounded p-3">
+                          <h4 className="font-semibold text-blue-800 mb-2">🔧 Detalles Técnicos:</h4>
+                          <div className="text-sm text-blue-700 space-y-1">
+                            <div><strong>Herramienta:</strong> {deliverable.techDetails.tool}</div>
+                            {deliverable.techDetails.steps && (
+                              <div><strong>Pasos:</strong> {deliverable.techDetails.steps}</div>
+                            )}
+                            {deliverable.techDetails.code && (
+                              <div><strong>Código:</strong> {deliverable.techDetails.code}</div>
+                            )}
+                            {deliverable.techDetails.output && (
+                              <div><strong>Output:</strong> {deliverable.techDetails.output}</div>
+                            )}
+                            {deliverable.techDetails.ejemplo && (
+                              <div><strong>Ejemplo:</strong> {deliverable.techDetails.ejemplo}</div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg p-6 mt-6">
+        <h3 className="text-xl font-bold mb-3">🎯 Hitos Clave para el Director</h3>
+        <div className="grid md:grid-cols-3 gap-4">
+          <div className="bg-white/10 rounded p-3">
+            <div className="font-bold">📱 Semana 2</div>
+            <div className="text-sm">App Power BI funcionando</div>
+          </div>
+          <div className="bg-white/10 rounded p-3">
+            <div className="font-bold">📊 Semana 9</div>
+            <div className="text-sm">Todos los dashboards listos</div>
+          </div>
+          <div className="bg-white/10 rounded p-3">
+            <div className="font-bold">🤖 Semana 13</div>
+            <div className="text-sm">Chat IA operativo</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mt-6 rounded">
+        <div className="flex items-start gap-2">
+          <AlertCircle className="text-yellow-600 flex-shrink-0 mt-1" size={20} />
+          <div>
+            <h4 className="font-bold text-yellow-800 mb-1">⚠️ Riesgos Críticos a Monitorear</h4>
+            <ul className="text-sm text-yellow-700 space-y-1">
+              <li>• <strong>Calidad de datos SAP:</strong> Coordinar integración con TI (semana 4-5)</li>
+              <li>• <strong>Costos Azure OpenAI:</strong> Monitorear consumo desde semana 10</li>
+              <li>• <strong>Capacitación usuarios:</strong> No postponer más allá de semana 9</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GanttProject;
